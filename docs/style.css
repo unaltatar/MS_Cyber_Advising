@@ -6,7 +6,7 @@
   --line: #dcd8e4;
   --accent: #46166b;
   --accent-soft: #efe8f6;
-  --gold: #b88400;
+  --gold: #eeb211; /* UAlbany gold: decoration only, too light for text on white */
   --head-bg: #1a2a44;
   --head-text: #ffffff;
   --row-alt: #e6f2fa;
@@ -85,8 +85,11 @@ h1, h2, h3, h4 { line-height: 1.25; }
 
 /* Header */
 .site-header { background: var(--surface); border-bottom: 4px solid var(--accent); padding: 28px 0 20px; }
-.eyebrow { margin: 0; color: var(--gold); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
-.site-header h1 { margin: 4px 0 8px; font-size: 2rem; color: var(--accent); }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 28px; height: 3px; border-radius: 2px; background: var(--gold); }
+/* System serif fonts only: the CSP blocks every font file, self-hosted ones too. */
+.site-header h1 { margin: 10px 0 0; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, Georgia, serif; font-size: 2.6rem; font-weight: 700; line-height: 1.1; color: var(--accent); }
+.program { margin: 4px 0 14px; font-size: 1.2rem; font-weight: 600; color: var(--text); }
 .lede { margin: 0 0 8px; max-width: 70ch; color: var(--text); }
 .data-status { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
@@ -233,7 +236,8 @@ code { font-size: 0.85em; }
 @media (max-width: 860px) {
   .steps { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-header h1 { font-size: 1.6rem; }
+  .site-header h1 { font-size: 2rem; }
+  .program { font-size: 1.05rem; }
   .panel { padding: 16px; }
   .req-credits { margin-left: 0; }
 }
