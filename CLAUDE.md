@@ -53,6 +53,7 @@ Always name the Node test file. The CI runner's Node treats `node --test tests/`
 
 Requirements follow the 2026-27 Graduate Bulletin (cybersecurity-risk-ms.php); the rules below are the confirmed additions.
 
+- A current course reads `-- (3) ... ENRL` during the term and `0 (3) ... -` once classes end (seen December 2026). A dash with credits in parentheses is in progress; a dash without them is a 0-credit lab or discussion and is ignored.
 - Grades follow the Graduate Bulletin:
   - C- and below, I, U, W, Z, V and N (audit) earn no graduate credit. S and M pass; R (thesis research) is in progress.
   - B-, C+ and C count only if the degree GPA stays at 3.0 or higher.

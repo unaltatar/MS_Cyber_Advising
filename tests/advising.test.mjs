@@ -111,6 +111,18 @@ test("graduate grade rules follow the Graduate Bulletin", () => {
   assert.deepEqual(cs.map((c) => [c.code, c.grade, c.status]), [["CYBR 699", "R", "in_progress"], ["CYBR 550", "N", "no_credit"]]);
 });
 
+test("a dash grade with attempted credits is a current course, without them a component", () => {
+  // After classes end the transcript shows "0 (3) ... -" in place of "-- (3) ... ENRL".
+  const cs = A.parseTranscript([
+    "Fall 2026",
+    "0 (3) CYBR547|LEC Cybersecurity Risk and Policy  -",
+    "0 CYBR540|LAB Cybersecurity Tools  -",
+    "3 CYBR540|LEC Cybersecurity Tools  A",
+  ].join("\n"));
+  assert.deepEqual(cs.map((c) => [c.code, c.status, c.credits, c.term]),
+    [["CYBR 547", "in_progress", 3, "Fall 2026"], ["CYBR 540", "completed", 3, "Fall 2026"]]);
+});
+
 test("evaluates requirements: best repeat, replaced course, modules, in-progress", () => {
   const ev = A.evaluate(RISK, A.parseTranscript(SYNTHETIC), OPTS);
   const [core, opt, tools, cap, elect] = ev.requirements;

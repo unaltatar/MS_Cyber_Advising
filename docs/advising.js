@@ -27,7 +27,7 @@ export const SUPERVISED = new Set(["CYBR 578", "CYBR 627", "CYBR 678", "CYBR 699
 const TERM_LINE = /^\s*(Winter|Spring|Summer|Fall)\s+(?:Term\s+|Semester\s+)?(\d{4})\b/i;
 const TERM_LINE_YEAR_FIRST = /^\s*(\d{4})\s+(Winter|Spring|Summer|Fall)\b/i;
 // "3 CYBR503|SEM Advanced Networking & Security  A", "-- (3) CYBR549|LEC ... ENRL",
-// "0 (3) AENG102Z|LEC Intro to Creative Writing  W"
+// "0 (3) CYBR549|LEC ...  -", "0 (3) AENG102Z|LEC Intro to Creative Writing  W"
 const COURSE_LINE =
   /^\s*(--|\d+(?:\.\d+)?)?\s*(?:\((\d+(?:\.\d+)?)\))?\s*([A-Z]{3,5})\s*(\d{3})([A-Z]?)\s*\|\s*([A-Z]{2,4})\b\s*(.*)$/;
 // Other layouts, such as the unofficial transcript: any line with a course code,
@@ -75,7 +75,11 @@ function splitGrade(rest) {
 
 function makeCourse({ subject, number, suffix, title, component, earned, attempted, grade, term, line }) {
   const graduate = isGraduate(number);
-  const status = gradeStatus(grade, graduate);
+  // A dash with attempted credits, "0 (3) CYBR503|SEM ...  -", is a current course whose
+  // grade is not posted yet (shown once classes end; ENRL before). A dash with no
+  // attempted credits, "0 AHIS100|DIS ...  -", is a 0-credit lab or discussion.
+  const pending = normalizeGrade(grade) === "-" && attempted > 0;
+  const status = pending ? "in_progress" : gradeStatus(grade, graduate);
   const credits = status === "in_progress" ? (attempted ?? earned ?? 3) : (earned || attempted || 0);
   return {
     code: `${subject} ${number}`, subject, number, suffix: suffix || "", title, component: component || "",
