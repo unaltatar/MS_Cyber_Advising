@@ -20,9 +20,10 @@ from . import soc
 
 CODE = re.compile(r"^[A-Z]{3,5} \d{3}$")
 SEASONS = {"Winter": 0, "Spring": 1, "Summer": 2, "Fall": 3}
-# The canary query: graduate CYBR in the newest term. Every query shares the
-# same form serialization, so if this one comes back healthy the column
-# mapping is sound for the whole run.
+# The canary: graduate CYBR must reach CANARY_MIN_SECTIONS in at least one
+# listed term. Every query shares the same form serialization, so a broken
+# column mapping returns too few rows in every term. Not the newest term alone:
+# Summer and Winter have a handful of sections, and a term can open nearly empty.
 CANARY_SUBJECT = "CYBR"
 CANARY_MIN_SECTIONS = 20
 
@@ -36,6 +37,16 @@ def term_sort_key(label):
     if not m or m[1] not in SEASONS:
         return (0, 0)
     return (int(m[2]), SEASONS[m[1]])
+
+
+def check_canary(counts):
+    """counts maps term label -> graduate CANARY_SUBJECT sections. Raises if no term is full."""
+    if max(counts.values(), default=0) < CANARY_MIN_SECTIONS:
+        seen = ", ".join(f"{label} {n}" for label, n in counts.items()) or "no terms"
+        raise soc.DataError(
+            f"canary failed: graduate {CANARY_SUBJECT} returned fewer than "
+            f"{CANARY_MIN_SECTIONS} sections in every term ({seen})"
+        )
 
 
 def _check_code(code, where):
@@ -155,20 +166,17 @@ def fetch_all(cfg, log=print):
     fields, terms, info = soc.load_form()
     log(info)
     ordered = sorted(terms.items(), key=lambda kv: term_sort_key(kv[1]), reverse=True)
-    newest = ordered[0][0]
 
     out_terms = []
+    canary = {}
     for term_id, label in ordered:
         sections = []
         for subject in subjects:
             html, info = soc.search(fields, term_id, "G", subject)
             declared, records = soc.parse_results(html)
             found = soc.validate(declared, records, "G", subject)
-            if term_id == newest and subject == CANARY_SUBJECT and len(found) < CANARY_MIN_SECTIONS:
-                raise soc.DataError(
-                    f"canary failed: {label} graduate {subject} returned {len(found)} sections, "
-                    f"expected at least {CANARY_MIN_SECTIONS}"
-                )
+            if subject == CANARY_SUBJECT:
+                canary[label] = len(found)
             relevant = [s for s in found if s["code"] in codes or s["subject"] in any_subjects]
             kept = [s for s in relevant if not is_hidden(s, phrases)]
             visible_codes.update(s["code"] for s in kept)
@@ -176,6 +184,7 @@ def fetch_all(cfg, log=print):
                 f"{f', {len(relevant) - len(kept)} hidden' if len(relevant) > len(kept) else ''}")
             sections.extend(kept)
         out_terms.append({"id": term_id, "label": label, "sections": sections})
+    check_canary(canary)
     return out_terms, sorted(codes - visible_codes)
 
 

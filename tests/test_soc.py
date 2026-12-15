@@ -101,6 +101,16 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(sorted(labels, key=build.term_sort_key, reverse=True),
                          ["Spring 2027", "Winter 2027", "Fall 2026", "Summer 2026"])
 
+    def test_canary_passes_when_the_newest_term_is_small(self):
+        # Summer and Winter list only a few graduate CYBR sections.
+        build.check_canary({"Summer 2027": 3, "Spring 2027": 50, "Winter 2027": 1})
+
+    def test_canary_fails_when_every_term_is_small(self):
+        with self.assertRaises(soc.DataError):
+            build.check_canary({"Summer 2027": 3, "Spring 2027": 0, "Fall 2026": 19})
+        with self.assertRaises(soc.DataError):
+            build.check_canary({})
+
     def test_business_only_sections_are_hidden(self):
         phrases = ["Graduate Business Students Only"]
         self.assertTrue(build.is_hidden({"prerequisite": "Graduate Business Students Only."}, phrases))

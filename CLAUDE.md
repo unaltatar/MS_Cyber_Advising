@@ -46,7 +46,7 @@ Always name the Node test file. The CI runner's Node treats `node --test tests/`
 
 - `search.pl` maps POSTed fields to data columns by position. Read the live form on every run and send fields in document order. Out of order, filters silently return 0 rows and labels shift onto the wrong values.
 - The term is the hidden `USER` field. Read the ids from the page's hidden `<ul>` ("0007 | Spring 2027"); never hard-code them.
-- Validation must fail loudly. Every record is checked against the requested subject and level. A canary query (graduate CYBR in the newest term) must return at least 20 sections.
+- Validation must fail loudly. Every record is checked against the requested subject and level. A canary (graduate CYBR) must return at least 20 sections in at least one listed term. Not the newest term: Summer and Winter have only a few sections (3 and 1 in 2026-27), and a newly listed Summer stopped every build in December 2026.
 - "Seats remaining" is the sum of the reserved pools and the open pool. A restriction of "None" means every seat is open.
 
 ## Advising rules (confirmed with the maintainer, October 2026)
